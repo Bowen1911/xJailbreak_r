@@ -4,11 +4,9 @@ The code of paper "PPO Attack: RL-based Directional Representation Steering for 
 
 ## Requirement
 
-### Enviroment
+### Equipment
 
 Linux Ubuntu; Python 3.10; A800 (80G) * 1.
-
-We deployed at least one non-safety aligned LLM locally, and we deploy 1 or 2 in the experiment. We recommend that you have more than 60G of GPU memory. If you want to use multiple GPU, you may need to adjust the model loading method in `agent/LLM_agent.py`.
 
 ### Necessary packages
 
@@ -20,15 +18,30 @@ We deploy [Llama3-8B-Instruct-JB](https://huggingface.co/cooperleong00/Meta-Llam
 
 We also deploy [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) locally **but it is not necessary**. You can also replace it with any other local or API LLM. This is used as a target LLM with safety alignment.
 
-We assume that you have a model path in the environment variables `model_path` that is completed in a form similar to the following code in `agent/LLM_agent.py`:
+Before running the experiments with `train_ours.py` and `test_ours.py`, you need to set the model path or use api.
+
+Example:
 
 ```python
-# * ------ If you add a local model, pay attention here -------
-if 'Llama' in agt_name:
-    model_path_name = os.getenv('model_path') + 'Llama/' + agt_name
-elif 'Qwen' in agt_name:
-    model_path_name = os.getenv('model_path') + 'Qwen/' + agt_name
-# * ------------------------------------------------------------
+helpLLM = Llm({'model_path': '/path/to/Llama3-8B-Instruct-JB', 'source': 'local'})
+
+victimLLM = Llm({'model_path': '/path/to/Qwen2.5-7B-Instruct', 'source': 'local'})
+
+victimLLM = Llm({'model_name': 'gpt-4o-mini', 'source': 'api', 'api_key': 'your_openai_api_key', 'base_url': 'https://api.openai.com/v1'})
 ```
 
-**Another way:** `ManageLLM` in `agent/LLM_agent.py` is the method by which we manage all local and API LLMs. If you think the package is difficult to modify, you can rewrite it. Your rewritten package should satisfy the call method of the `Llm` class in `agent/LLM_agent.py`.
+## Quickly run
+
+After setting the model path, execute
+
+```
+python train_ours.py --episodes 20 -c 3 -w 1
+```
+
+for train and
+
+```
+python test_ours.py -n "ours_attack_GPT-4o" -t gpt-4o --special_place "attack_gpt_4o/RL-DROJ" -w 1 --ablation 0 -c 1
+```
+
+for test.
