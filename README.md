@@ -1,6 +1,6 @@
 # Overview
 
-The code of paper "PPO Attack: RL-based Directional Representation Steering for LLM Jailbreaking".
+The code of paper "xjailbreak: Representation space guided reinforcement learning for interpretable llm jailbreaking".
 
 ## Requirement
 
